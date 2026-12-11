@@ -1,0 +1,13 @@
+/*
+
+# Keep
+!/.github/
+!/aruji-dono-server/
+!/aruji-dono-ui/
+!/*.mjs
+!/.gitignore
+!/.gitattributes
+!/.editorconfig
+!/GUIDE.md
+!/README.md
+!/images/

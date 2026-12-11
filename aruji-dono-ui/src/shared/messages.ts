@@ -1,0 +1,1 @@
+export const MATTE_KUDASAI = "Chottomattekudasai goshujin-sama";

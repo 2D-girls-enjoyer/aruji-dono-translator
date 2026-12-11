@@ -1,0 +1,39 @@
+# Build output
+/target/
+
+# Cargo.lock: uncomment for libraries (keep it committed for binaries/apps)
+# Cargo.lock
+
+# Rustfmt / backup files
+**/*.rs.bk
+
+# Debug info (Windows)
+*.pdb
+
+# Mutation testing
+**/mutants.out*/
+
+# Profiling / coverage
+*.profraw
+*.profdata
+/coverage/
+lcov.info
+flamegraph.svg
+perf.data*
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+cmake.log

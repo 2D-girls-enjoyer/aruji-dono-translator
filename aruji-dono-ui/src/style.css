@@ -1,0 +1,32 @@
+@import '@fontsource/yusei-magic';
+
+:root {
+  font-family:  "Yusei Magic", sans-serif;
+  color-scheme: dark;
+
+  --bg:         #0e0c0f;
+  --bg-panel:   #141118;
+  --bg-card:    #1a1622;
+  --bg-hover:   #1f1a2a;
+  --gold:       #c9a84c;
+  --gold-dim:   #7a6028;
+  --gold-glow:  #c9a84c1a;
+  --gold-line:  #c9a84c2e;
+  --text:       #ede8f5;
+  --text-muted: #7a7090;
+  --text-hint:  #4a4460;
+  --text-darkened: #0e0c0f;
+  --text-red-danger: #e07070;
+  --bg-red-danger: #b4282826;
+  --border-red-danger: #7f3f3f;
+  --ok-green: #43ff64d9;
+}
+
+html, body, #root { height: 100%; background: var(--bg); color: var(--text); }
+* { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: var(--gold-dim) transparent; }
+
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

@@ -56,20 +56,6 @@ jobs:
       #     method: network
       #     sub-packages: '["nvcc", "cudart", "cublas", "cublas_dev", "thrust", "visual_studio_integration"]'
 
-      - name: Fetch fixed WebView2 runtime
-        shell: pwsh
-        env:
-          WEBVIEW2_CAB_URL: ${{ vars.WEBVIEW2_CAB_URL }}
-        run: |
-          if (-not $env:WEBVIEW2_CAB_URL) { throw "Set the repository variable WEBVIEW2_CAB_URL" }
-          Invoke-WebRequest $env:WEBVIEW2_CAB_URL -OutFile wv2.cab
-          New-Item -ItemType Directory wv2tmp | Out-Null
-          expand -F:* wv2.cab wv2tmp | Out-Null
-          $inner = Get-ChildItem wv2tmp -Directory | Select-Object -First 1
-          Move-Item $inner.FullName aruji-dono-ui/src-tauri/webview2-fixed
-
-      - name: Check environment
-        run: node build-all.mjs --check
 
       # build-all.mjs also renames the installer to *-win-setup.exe
       - name: Build

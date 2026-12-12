@@ -41,18 +41,20 @@ jobs:
 
       - name: Install Vulkan SDK
         shell: pwsh
+        env:
+          VK_VERSION: "1.4.357.0" # pinned; "latest" URLs can break on new releases
         run: |
           $ErrorActionPreference = "Stop"
 
           # SDK: headers, libs and glslc for compiling
-          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-sdk.exe" -OutFile vulkan-sdk.exe
+          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$env:VK_VERSION/windows/vulkansdk-windows-X64-$env:VK_VERSION.exe" -OutFile vulkan-sdk.exe
           $p = Start-Process .\vulkan-sdk.exe -ArgumentList "--accept-licenses --default-answer --confirm-command install" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Vulkan SDK install failed: $($p.ExitCode)" }
           $sdk = Get-ChildItem C:\VulkanSDK -Directory | Sort-Object { [version]$_.Name } | Select-Object -Last 1
           if (-not $sdk) { throw "Vulkan SDK not found in C:\VulkanSDK" }
 
           # Runtime: vulkan-1.dll, which gets bundled with the server
-          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-runtime-components.zip" -OutFile vulkan-rt.zip
+          Invoke-WebRequest "https://sdk.lunarg.com/sdk/download/$env:VK_VERSION/windows/VulkanRT-X64-$env:VK_VERSION-Components.zip" -OutFile vulkan-rt.zip
           Expand-Archive vulkan-rt.zip -DestinationPath "$env:RUNNER_TEMP\vulkan-rt"
           $dll = Get-ChildItem "$env:RUNNER_TEMP\vulkan-rt" -Recurse -Filter vulkan-1.dll |
             Where-Object { $_.Directory.Name -eq "x64" } | Select-Object -First 1

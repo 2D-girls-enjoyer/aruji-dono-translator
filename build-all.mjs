@@ -393,6 +393,18 @@ const artifacts = [];
 })(bundleDir);
 
 if (!artifacts.length) fail(`build finished but no installer was found under ${bundleDir}`);
+
+if (isWin) {
+  for (let i = 0; i < artifacts.length; i++) {
+    const p = artifacts[i];
+    if (/-setup\.exe$/i.test(p) && !/-win-setup\.exe$/i.test(p)) {
+      const renamed = p.replace(/-setup\.exe$/i, "-win-setup.exe");
+      fs.renameSync(p, renamed);
+      artifacts[i] = renamed;
+    }
+  }
+}
+
 for (const p of artifacts) console.log(`  ${p}  (${(fs.statSync(p).size / 1048576).toFixed(1)} MB)`);
 
 if (process.env.GITHUB_OUTPUT) {

@@ -25,6 +25,8 @@
   - [Live cache editor](#live-cache-editor)
 - [Tips and Integrations](#tips-and-integrations)
   - [LunaTranslator](#lunatranslator)
+  - [Hachimi](#hachimi)
+  
 ---
 
 ## Edit Cache

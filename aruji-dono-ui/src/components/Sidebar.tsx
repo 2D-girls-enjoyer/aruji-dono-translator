@@ -1,6 +1,14 @@
+import { openUrl } from "@tauri-apps/plugin-opener";
 import type { Component } from "solid-js";
 
-interface NavItem { id: string; label: string; section?: string; icon: string; }
+interface NavItem {
+  id: string;
+  label: string;
+  section?: string;
+  icon: string;
+  externalUrl?: string;
+}
+const GUIDE_URL = "https://github.com/2D-girls-enjoyer/aruji-dono-translator/blob/main/GUIDE.md";
 
 const NAV: NavItem[] = [
   {
@@ -30,6 +38,11 @@ const NAV: NavItem[] = [
   {
     id: "lunar_purger", label: "Luna's Cache Purger", section: "Third Party Helpers",
     icon: "i-ph-moon-stars-bold",
+  },
+  {
+    id: "help", label: "Help", section: "Support",
+    icon: "i-ph-question-bold",
+    externalUrl: GUIDE_URL,
   },
 ];
 
@@ -80,7 +93,13 @@ const Sidebar: Component<Props> = (props) => {
               </p>
             )}
             <button
-              onClick={() => props.onNavigate(item.id)}
+              onClick={() => {
+                if (item.externalUrl) {
+                  openUrl(item.externalUrl);
+                } else {
+                  props.onNavigate(item.id);
+                }
+              }}
               style={{
                 "font-family": "Yusei Magic",
                 display: "flex", "align-items": "center", gap: "9px",

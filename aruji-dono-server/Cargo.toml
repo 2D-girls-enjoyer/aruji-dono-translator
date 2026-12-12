@@ -5,7 +5,7 @@ edition = "2021"
 
 [dependencies]
 tokio = { version = "1", features = ["net", "io-util", "rt-multi-thread", "macros", "sync"] }
-llama-cpp-4 = { version = "0.2.52", features = ["vulkan", "cuda"] }
+llama-cpp-4 = { version = "0.2.52", features = ["vulkan"] }
 libloading = "0.8"
 ash = "0.37"
 anyhow = "1.0"

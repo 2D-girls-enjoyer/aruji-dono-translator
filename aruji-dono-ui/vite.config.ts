@@ -9,7 +9,7 @@ const isWindows = process.env.TAURI_ENV_PLATFORM === "windows";
 export default defineConfig({
   plugins: [
     UnoCSS({
-      configFile: resolve(__dirname, 'uno.config.ts'),
+      configFile: resolve(import.meta.dirname, 'uno.config.ts'),
     }),
     solid(),
   ],

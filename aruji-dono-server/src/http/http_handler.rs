@@ -1,29 +1,21 @@
 use crate::{
-    constants::constants::MAX_TRANSLATIONS,
-    helpers::{http_helpers::http_error, parser::Request},
-    http::{
-        app_lifecylcle_handler::{handle_finish_app, handle_status_app},
-        cache_handler::{handle_create_cache, handle_load_cache, handle_offload_cache},
-        model_handler::{
+    constants::constants::MAX_TRANSLATIONS, helpers::{http_helpers::http_error, parser::Request}, http::{
+        app_lifecylcle_handler::{handle_finish_app, handle_status_app}, cache_handler::{handle_create_cache, handle_load_cache, handle_offload_cache}, line_breaker_handler::handle_set_line_breaker, model_handler::{
             handle_load_model, handle_offload_model, handle_switch_off_cache_only_mode,
             handle_switch_off_translator_mode, handle_switch_on_cache_only_mode,
             handle_switch_on_translator_mode,
-        },
-        translate_handler::{
+        }, translate_handler::{
             handle_get_default_mode_recent_translations, handle_translate_array,
             handle_translate_openai_chat, handle_translate_single,
-        },
-        translator_mode_handler::{
+        }, translator_mode_handler::{
             handle_clear_tranlator_mode_recent_translations, handle_clear_translator_placeholders,
             handle_get_tranlator_mode_placeholders, handle_get_tranlator_mode_recent_translations,
             handle_translator_placeholders,
         },
-    },
-    inference::{
+    }, inference::{
         inference_thread_manager::InferenceCommand,
         model_configuration::{ModelBalanceType, ModelConfiguration},
-    },
-    pre_configured_models::PreConfiguredModels,
+    }, pre_configured_models::PreConfiguredModels,
 };
 use llama_cpp_4::llama_backend::LlamaBackend;
 use rusqlite::Connection;
@@ -63,6 +55,7 @@ pub struct AppState {
     pub cache_path: Option<String>,
     pub special_mode: SpecialMode,
     pub latest_translations: VecDeque<DefaultModeTranslationEntry>,
+    pub line_size_threshold: i8,
 }
 
 fn push_bounded<T>(buf: &mut VecDeque<T>, entry: T) {
@@ -142,6 +135,9 @@ pub async fn handle_http(
             }
             "/cache-only-mode/off" => {
                 handle_switch_off_cache_only_mode(state, cache_connection).await
+            }
+            "/line-breaker" => {
+                handle_set_line_breaker(req, state).await
             }
             _ => http_error(404, "Not Found"),
         },

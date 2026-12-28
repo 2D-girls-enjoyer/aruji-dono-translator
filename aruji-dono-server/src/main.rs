@@ -65,6 +65,7 @@ async fn main() -> Result<()> {
         special_mode: DefaultMode,
         cancel: None,
         latest_translations: VecDeque::with_capacity(MAX_TRANSLATIONS),
+        line_size_threshold: 0,
     }));
     let cache_connection: CacheConnection = Arc::new(Mutex::new(None));
     let translator_mode_state: TranslatorState = Arc::new(Mutex::new(TranslatorModeState {

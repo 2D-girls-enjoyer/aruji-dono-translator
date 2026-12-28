@@ -12,6 +12,7 @@ const CheckBox: Component<CheckBoxProps> = (props) => {
   return (
     <label
       class={`
+        relative
         flex
         items-center
         gap-2

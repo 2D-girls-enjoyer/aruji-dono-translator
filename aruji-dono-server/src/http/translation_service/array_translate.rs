@@ -1,5 +1,5 @@
 use crate::{
-    cache::cache_manager::{get_cache_by_jp, insert_cache_batch_if_absent}, constants::constants::{HTTP_OK_STATUS, MODEL_NOT_LOADED}, helpers::http_helpers::{http_error, http_response}, http::{
+    cache::cache_manager::{get_cache_by_jp, insert_cache_batch_if_absent}, constants::constants::{HTTP_OK_STATUS, MODEL_NOT_LOADED}, helpers::{http_helpers::{http_error, http_response}, text_utils::line_breaker}, http::{
         http_handler::{
             CacheConnection, DefaultModeTranslationEntry,
             SpecialMode::{CacheOnlyMode, DefaultMode, TranslatorMode},
@@ -32,23 +32,32 @@ pub async fn translate_array_content(
     cache_connection: CacheConnection,
     translator_state: TranslatorState,
 ) -> String {
-    let ctx = {
+    let (ctx, line_size_threshold) = {
         let state = state.lock().await;
         match state.special_mode {
             DefaultMode => {}
             CacheOnlyMode => {
+                let line_size_threshold = state.line_size_threshold;
                 drop(state);
-                return cache_only_mode_batch_processing(&cache_connection, content).await;
+                return cache_only_mode_batch_processing(
+                    &cache_connection, 
+                    content,
+                    line_size_threshold
+                ).await;
             }
             TranslatorMode => {
                 drop(state);
                 return translator_mode_batch_processing(&translator_state, &cache_connection, content).await;
             }
         }
-        match get_inference_context(&state).await {
-            Some(c) => c,
-            None => return http_error(400, MODEL_NOT_LOADED),
-        }
+        
+        (
+            match get_inference_context(&state) {
+                Some(c) => c,
+                None => return http_error(400, MODEL_NOT_LOADED),
+            },
+            state.line_size_threshold
+        )
     };
 
     let jps: Vec<&str> = content.iter().map(|s| s.trim()).collect();
@@ -106,7 +115,14 @@ pub async fn translate_array_content(
         }
     }
 
-    let out: Vec<&str> = resolved.iter().map(|r| r.text.as_str()).collect();
+
+    let out: Vec<String> = match line_size_threshold > 0i8 {
+        true => resolved.into_iter().map(|r| 
+            line_breaker(&r.text, line_size_threshold as usize)
+        ).collect(),
+        false => resolved.into_iter().map(|r| r.text).collect(),
+    };
+
     match serde_json::to_string(&out) {
         Ok(json) => http_response(200, HTTP_OK_STATUS, &json),
         Err(e) => http_error(500, &e.to_string()),

@@ -1,21 +1,14 @@
 use crate::{
-    cache::cache_manager::insert_cache,
-    constants::constants::{HTTP_OK_STATUS, MODEL_NOT_LOADED},
-    helpers::{
-        http_helpers::{http_error, http_response},
-        parser::parse_response_to_open_ai,
-    },
-    http::{
-        http_handler::{CacheConnection, SpecialMode, State, TranslatorState},
-        translation_service::{
-            commom::{get_inference_context, lookup_cache, record_translation, CacheLookup},
-            special_modes::{
+    cache::cache_manager::insert_cache, constants::constants::{HTTP_OK_STATUS, MODEL_NOT_LOADED}, helpers::{
+        http_helpers::{http_error, http_response}, parser::parse_response_to_open_ai, text_utils::line_breaker,
+    }, http::{
+        http_handler::{CacheConnection, SpecialMode, State, TranslatorState}, translation_service::{
+            commom::{CacheLookup, get_inference_context, lookup_cache, record_translation}, special_modes::{
                 cache_mode_translation::cache_only_mode_processing,
                 translator_mode_translation::tranlator_mode_processing,
             },
         },
-    },
-    inference::inference_thread_manager::InferenceCommand,
+    }, inference::inference_thread_manager::InferenceCommand,
 };
 use tokio::sync::oneshot;
 
@@ -28,6 +21,7 @@ pub async fn translate_single(
 ) -> String {
     let text = japanese_text.trim();
     let ctx;
+    let line_breaker_threshold;
 
     {
         let state = state.lock().await;
@@ -44,21 +38,25 @@ pub async fn translate_single(
                 .await;
             }
             SpecialMode::CacheOnlyMode => {
+                let line_size_threshold = state.line_size_threshold;
                 drop(state);
                 return cache_only_mode_processing(
                     &cache_connection,
                     japanese_text,
                     is_gpt_like_output,
+                    line_size_threshold
                 )
                 .await;
             }
             SpecialMode::DefaultMode => {}
         }
 
-        ctx = match get_inference_context(&state).await {
+        ctx = match get_inference_context(&state) {
             Some(c) => c,
             None => return http_error(400, MODEL_NOT_LOADED),
         };
+
+        line_breaker_threshold = state.line_size_threshold;
     }
 
     let cache_lookup = match lookup_cache(&cache_connection, text).await {
@@ -70,7 +68,7 @@ pub async fn translate_single(
 
     let (reply_tx, reply_rx) = oneshot::channel();
 
-    let (result, from_cache) = match cache_lookup {
+    let (mut result, from_cache) = match cache_lookup {
         Some(CacheLookup::Hit(cached)) => (cached, true),
 
         Some(CacheLookup::Miss) => {
@@ -122,6 +120,10 @@ pub async fn translate_single(
     };
 
     record_translation(&state, text, result.trim(), from_cache, using_cache).await;
+
+    if line_breaker_threshold > 0i8 {
+        result = line_breaker(&result, line_breaker_threshold as usize)
+    }
 
     if is_gpt_like_output {
         match serde_json::to_string(&parse_response_to_open_ai(result)) {

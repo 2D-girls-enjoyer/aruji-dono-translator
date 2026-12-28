@@ -95,7 +95,13 @@ pub async fn handle_translate_openai_chat_stream(
     };
     let text = user_message(&chat.messages).trim().to_string();
 
-    stream_translation(text, stream, state, cache_connection, translator_state).await
+    stream_translation(
+        text, 
+        stream, 
+        state, 
+        cache_connection, 
+        translator_state,
+    ).await
 }
 
 pub async fn handle_get_default_mode_recent_translations(state: State) -> String {

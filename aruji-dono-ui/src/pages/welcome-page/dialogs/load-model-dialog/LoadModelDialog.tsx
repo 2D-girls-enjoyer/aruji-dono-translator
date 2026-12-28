@@ -1,7 +1,7 @@
 import { Component, For, Show, createSignal } from "solid-js";
 import ModelCard from "./ModelCard";
 import StepLabel from "./StepLabel";
-import CacheToggleButton from "./CacheToggle";
+import ToggleButton from "./ToggleButton";
 import ActionBar from "./ActionBar";
 import HardwareCard, { HardwareMode } from "./HardwareCard";
 import appProcess, { CACHE_ONLY_ID, ModelSpec } from "../../../../process/appProcess";
@@ -10,6 +10,8 @@ import CacheManagement from "../../../../components/cache-management/CacheManage
 import Dialog from "../../../../components/commom/Dialog";
 import serverDriver, { ServerSpecialMode } from "../../../../drivers/serverDriver";
 import PortField, { isValidPort } from "../../../../components/commom/Portfield";
+import LineBreakField from "./LineBreakField";
+import { isValidLineLength } from "../commom/lineLenght";
 
 export type LoadModelType = "start" | "config"
 
@@ -22,6 +24,7 @@ export interface LoadModelDialogProps {
     hardware: string | null,
     cache?: string,
     mode?: ServerSpecialMode,
+    lineLength?: number,
   ) => void;
 }
 
@@ -31,6 +34,8 @@ const LoadModelDialog: Component<LoadModelDialogProps> = (props) => {
   const [useCache, setUseCache] = createSignal<boolean | null>(null);
   const [selectedCache, setSelectedCache] = createSignal<string | null>(null);
   const [port, setPort] = createSignal("");
+  const [lineLength, setLineLength] = createSignal("");
+
   const effectiveUseCache = () => (isCacheOnly() ? true : useCache());
   const isCacheOnly = () => selectedModel() === CACHE_ONLY_ID;
 
@@ -52,6 +57,8 @@ const LoadModelDialog: Component<LoadModelDialogProps> = (props) => {
   
 
   const canConfirm = () => {
+    if (!isValidLineLength(lineLength())) return false;
+
     switch (props.loadModelType) {
       case "config":
         return selectedModel() !== null && cacheOk() && selectedHardware() !== null;
@@ -73,6 +80,7 @@ const LoadModelDialog: Component<LoadModelDialogProps> = (props) => {
       selectedHardware(),
       selectedCache()!,
       serverMode(),
+      lineLength() ? Number(lineLength()) : undefined,
     );
   };
  
@@ -174,14 +182,14 @@ const LoadModelDialog: Component<LoadModelDialogProps> = (props) => {
           }
         />
         <div class="flex gap-6 max-w-[25rem] h-[2.5rem]">
-          <CacheToggleButton
+          <ToggleButton
             label="Yes, use cache"
             variant="yes"
             selected={useCache() === true}
             onSelect={() => setUseCache(true)}
           />
           <Show when={!isCacheOnly()}>
-            <CacheToggleButton
+            <ToggleButton
               label="No cache"
               variant="no"
               selected={useCache() === false}
@@ -213,7 +221,26 @@ const LoadModelDialog: Component<LoadModelDialogProps> = (props) => {
           </div>
         </Show>
       </div>
+
+      <div>
+        <SectionDivider />
+        <div>
+          <StepLabel
+            number={props.loadModelType === "start"
+              ? (isCacheOnly() ? 4 : 5)
+              : undefined
+            }
+            label={props.loadModelType === "start"
+              ? "Break long lines (optional)"
+              : "Change line breaking (optional)"
+            }
+          />
+          <LineBreakField value={lineLength} setValue={setLineLength} />
+        </div>
+      </div>
+
       <SectionDivider />
+      
       <ActionBar loadModelType={props.loadModelType} canConfirm={canConfirm()} onConfirm={handleConfirm} />
     </Dialog>
   );

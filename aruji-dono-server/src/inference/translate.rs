@@ -15,8 +15,7 @@ use std::{
 use tokio::sync::mpsc;
 
 use crate::{
-    helpers::text_utils::normalize_text,
-    inference::{inference_thread_manager::StreamChunk, model_configuration::ModelConfiguration},
+    helpers::text_utils::{normalize_without_trim_text}, inference::{inference_thread_manager::StreamChunk, model_configuration::ModelConfiguration},
 };
 
 const PENALTY_DISABLED_REPEAT: f32 = 1.0;
@@ -235,7 +234,7 @@ pub fn translate_stream(
         cancel,
         |chunk| {
             chunk_tx
-                .blocking_send(StreamChunk::Token(normalize_text(chunk)))
+                .blocking_send(StreamChunk::Token(normalize_without_trim_text(chunk)))
                 .is_ok()
         },
     ) {

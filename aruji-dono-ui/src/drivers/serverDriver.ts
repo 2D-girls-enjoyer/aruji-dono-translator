@@ -21,6 +21,7 @@ export interface ServerStatus {
   model?: string;
   cache?: string;
   specialMode?: ServerSpecialMode;
+  lineSizeThreshold?: number
 }
 
 export interface LoadModelRequest {
@@ -28,11 +29,13 @@ export interface LoadModelRequest {
   balance?: string;
   cachePath?: string;
   cacheName?: string;
+  lineSizeThreshold?: number;
 }
 
 export interface CacheOnlyModeRequest {
   cachePath?: string;
   cacheName?: string;
+  lineSizeThreshold?: number;
 }
 
 export interface TranslatorModeRequest {
@@ -162,6 +165,10 @@ class ServerDriver {
 
   public async clearTranslatorRecentTranslations() {
     return this.post("/translator-mode/translations/clear");
+  }
+
+  public async setLineBreaker(threshold: number) {
+    return this.post("/line-breaker", threshold);
   }
 
   

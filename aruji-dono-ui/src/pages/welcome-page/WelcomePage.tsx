@@ -20,11 +20,12 @@ const WelcomePage: Component = () => {
     hardware: string | null,
     cache?: string,
     mode: ServerSpecialMode = ServerSpecialMode.DEFAULT_MODE,
+    lineLength?: number,
   ) => {
     if (loadModelType() === "start") {
-      await appProcess.initiateServer(modelId, port, hardware, cache, mode);
+      await appProcess.initiateServer(modelId, port, hardware, cache, mode, lineLength);
     } else {
-      await appProcess.loadModel(modelId, hardware, cache, mode);
+      await appProcess.loadModel(modelId, hardware, cache, mode, lineLength);
     }
     
     setShowLoadModelDialog(false);
@@ -36,6 +37,10 @@ const WelcomePage: Component = () => {
 
   const handleConfigBtnClick = async () => {
     setShowLoadModelDialog(!showLoadModelDialog());
+  }
+
+  const handleSetLineLength = async (value: number) => {
+    await appProcess.setLineBreaker(value);
   }
 
   const pickByServerModeName = (serverMode?: ServerSpecialMode) => {
@@ -78,6 +83,8 @@ const WelcomePage: Component = () => {
           currentCache={serverStore.cache || ""}
           onConfigBtnClick={handleConfigBtnClick}
           onTurnOffBtnClick={handleTurnOffServer}
+          onSetLineLength={handleSetLineLength}
+          currentLineBreakSize={serverStore.lineSizeThreshold}
         />
         <Show when={!appStateStore.isServerOnline || showLoadModelDialog()}>
           <LoadModelDialog

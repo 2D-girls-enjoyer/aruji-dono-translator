@@ -2,14 +2,14 @@ import { Component, createSignal } from "solid-js";
 import SimpleButton from "../../../../components/commom/SimpleButton";
 import IndicatorDot from "../../../../components/commom/IndicatorDot";
 
-interface CacheToggleButtonProps {
+interface ToggleButtonProps {
   label: string;
   selected: boolean;
   onSelect: () => void;
   variant: "yes" | "no";
 }
 
-const CacheToggleButton: Component<CacheToggleButtonProps> = (props) => {
+const ToggleButton: Component<ToggleButtonProps> = (props) => {
   const [hovered, setHovered] = createSignal(false);
  
   const borderColor = () => {
@@ -57,4 +57,4 @@ const CacheToggleButton: Component<CacheToggleButtonProps> = (props) => {
   );
 };
  
-export default CacheToggleButton;
+export default ToggleButton;

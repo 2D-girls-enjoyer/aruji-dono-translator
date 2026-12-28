@@ -9,6 +9,7 @@ export interface ServerStore {
   specialMode?: ServerSpecialMode,
   availableModels?: string[];
   availableCaches?: string[];
+  lineSizeThreshold?: number
 }
 
 export const [serverStore, setServerStore] = createStore<ServerStore>({
@@ -17,6 +18,7 @@ export const [serverStore, setServerStore] = createStore<ServerStore>({
   port: undefined,
   availableModels: undefined,
   availableCaches: undefined,
+  lineSizeThreshold: 0,
 })
 
 export function addCacheToStore(name: string) {

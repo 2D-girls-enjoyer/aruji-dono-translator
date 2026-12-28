@@ -31,6 +31,7 @@ struct LoadModel {
     balance: ModelBalanceType,
     cachePath: Option<String>,
     cacheName: Option<String>,
+    lineSizeThreshold: Option<i8>,
 }
 
 #[allow(non_snake_case)]
@@ -45,6 +46,7 @@ struct SwitchOnTranslatorMode {
 struct SwitchOnCacheOnlyMode {
     cachePath: String,
     cacheName: String,
+    lineSizeThreshold: Option<i8>,
 }
 
 // SPECIAL MODE HANDLERS
@@ -63,6 +65,7 @@ pub async fn handle_switch_on_translator_mode(
         cache_connection,
         switch_on_translator_mode.cachePath,
         switch_on_translator_mode.cacheName,
+        None,
         SpecialMode::TranslatorMode,
     )
     .await
@@ -100,6 +103,7 @@ pub async fn handle_switch_on_cache_only_mode(
         cache_connection,
         switch_on_cache_only_mode.cachePath,
         switch_on_cache_only_mode.cacheName,
+        switch_on_cache_only_mode.lineSizeThreshold,
         SpecialMode::CacheOnlyMode,
     )
     .await
@@ -154,6 +158,7 @@ pub async fn handle_load_model(
     let pre_config: Option<PreConfiguredModels>;
     let cache_path: Option<String>;
     let cache_name: Option<String>;
+    let line_size_threshold: i8;
 
     if load_model_request.preConfig.is_some() {
         let pre_configured_models = load_model_request.preConfig.unwrap();
@@ -162,6 +167,7 @@ pub async fn handle_load_model(
         pre_config = Some(pre_configured_models);
         cache_path = load_model_request.cachePath;
         cache_name = load_model_request.cacheName;
+        line_size_threshold = load_model_request.lineSizeThreshold.unwrap_or(0);
     } else {
         if load_model_request.path.is_none() {
             return http_error(400, "No path or pre configured model provided");
@@ -186,6 +192,7 @@ pub async fn handle_load_model(
         pre_config = None;
         cache_path = None;
         cache_name = None;
+        line_size_threshold = 0;
     }
 
     let mut state = state.lock().await;
@@ -266,6 +273,7 @@ pub async fn handle_load_model(
             state.balance = Some(load_model_request.balance);
             state.model_path = path.clone();
             state.pre_configured_model = pre_config;
+            state.line_size_threshold = line_size_threshold;
 
             eprintln!("Loaded model: {}", path);
 
@@ -292,6 +300,7 @@ async fn set_cache_and_special_mode(
     cache_connection: CacheConnection,
     cache_path: String,
     cache_name: String,
+    line_size_threshold: Option<i8>,
     special_mode: SpecialMode,
 ) -> Result<(), String> {
     {
@@ -312,6 +321,11 @@ async fn set_cache_and_special_mode(
         *cache_connection = Some(connection_result.connection);
         state.cache_path = Some(connection_result.cache_dir);
         state.special_mode = special_mode;
+
+        state.line_size_threshold = match line_size_threshold {
+            Some(size) => size,
+            None => 0,
+        }
     }
 
     Ok(())

@@ -19,7 +19,7 @@ pub enum CacheLookup {
     Miss,
 }
 
-pub async fn get_inference_context(state: &MutexGuard<'_, AppState>) -> Option<InferenceContext> {
+pub fn get_inference_context(state: &MutexGuard<'_, AppState>) -> Option<InferenceContext> {
     let sender = state.sender.as_ref()?.clone();
     let pre_configured_model = state.pre_configured_model;
     let model_config = match &state.model_config {

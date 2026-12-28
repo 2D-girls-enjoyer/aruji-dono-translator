@@ -185,6 +185,7 @@ class AppProcess {
     hardware: string | null,
     cache?: string,
     mode: ServerSpecialMode = ServerSpecialMode.DEFAULT_MODE,
+    lineSizeThreshold?: number,
   ) {
     this.stopHealthCheck();  
   
@@ -208,7 +209,7 @@ class AppProcess {
       }
   
       try {
-        await this.loadByMode(mode, modelId, hardware, cache);
+        await this.loadByMode(mode, modelId, hardware, cache, lineSizeThreshold);
       } catch (e) {
         showErrorModal(toErrorMessage(e), "Failed to load model");
         await serverDriver.turnOffServer();
@@ -228,11 +229,12 @@ class AppProcess {
     hardware: string | null,
     cache?: string,
     mode: ServerSpecialMode = ServerSpecialMode.DEFAULT_MODE,
+    lineSizeThreshold?: number,
   ) {
     showLoadingModal("Changing server configs", MATTE_KUDASAI);  
   
     try {
-      await this.loadByMode(mode, modelId, hardware, cache);
+      await this.loadByMode(mode, modelId, hardware, cache, lineSizeThreshold);
     } catch (e) {
       showErrorModal(toErrorMessage(e), "Failed to load model");
       return;
@@ -357,6 +359,16 @@ class AppProcess {
     }
   }
 
+  public async setLineBreaker(threshold: number) {
+    showLoadingModal("Setting limit by line");
+
+    try {
+      await serverDriver.setLineBreaker(threshold);
+      closeModal();
+    } catch (e) {
+      showErrorModal(toErrorMessage(e), "Failed to set limit for line breaker");
+    }
+  }
 
   // <<<PRIVATE MTHODS>>>   
   private startHealthCheck() {
@@ -410,6 +422,8 @@ class AppProcess {
   }
 
   private applyServerStatus(status: ServerStatus | undefined): boolean {
+    
+    
     const isOnline = status?.status === "OK";
 
     if (appStateStore.isServerOnline !== isOnline) {
@@ -423,21 +437,27 @@ class AppProcess {
       .filter(Boolean)
       .pop();
     const newSpecialMode = status?.specialMode;
+    const lineSizeThreshold = status?.lineSizeThreshold;
   
     const modelChanged = serverStore.model !== newModel;
     const cacheChanged = serverStore.cache !== newCache;
     const speciaModeChanged = serverStore.specialMode !== newSpecialMode;
-
-    if (modelChanged || cacheChanged || speciaModeChanged) {
+    const lineSizeThresholdChanged = serverStore.lineSizeThreshold !== lineSizeThreshold;
+    
+    if (modelChanged || cacheChanged || speciaModeChanged || lineSizeThreshold) {
       setServerStore(
         produce((store) => {
           if (modelChanged) store.model = newModel;
           if (cacheChanged) store.cache = newCache;
           if (speciaModeChanged) store.specialMode = newSpecialMode;
+          if (lineSizeThresholdChanged) store.lineSizeThreshold = lineSizeThreshold;
         })
       );
     }
 
+    console.log(serverStore.lineSizeThreshold);
+    
+     
     return isOnline;
   }
 
@@ -446,12 +466,14 @@ class AppProcess {
     modelId: string,
     hardware: string | null,
     cache?: string,
+    lineSizeThreshold?: number,
   ) {
     switch (mode) {
       case ServerSpecialMode.CACHE_ONLY_MODE:
         return serverDriver.loadCacheOnlyMode({
           cacheName: cache,
           cachePath: cacheDriver.cachePath,
+          lineSizeThreshold
         });
   
       case ServerSpecialMode.TRANSLATOR_MODE:
@@ -467,6 +489,7 @@ class AppProcess {
           preConfig: modelId,
           cacheName: cache,
           cachePath: cache ? cacheDriver.cachePath : undefined,
+          lineSizeThreshold
         });
     }
   }

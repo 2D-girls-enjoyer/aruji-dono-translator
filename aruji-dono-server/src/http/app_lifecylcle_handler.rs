@@ -9,13 +9,14 @@ use std::path::Path;
 
 #[allow(non_snake_case)]
 #[derive(Serialize)]
-struct StatusResponse {
+struct StatusResponse<'a> {
     status: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
-    model: Option<String>,
+    model: &'a Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
-    cache: Option<String>,
-    specialMode: SpecialMode,
+    cache: &'a Option<String>,
+    specialMode: &'a SpecialMode,
+    lineSizeThreshold: &'a i8,
 }
 
 pub async fn handle_finish_app(state: State, cache_connection: CacheConnection) -> String {
@@ -46,9 +47,10 @@ pub async fn handle_status_app(state: State) -> String {
 
     match serde_json::to_string(&StatusResponse {
         status: HTTP_OK_STATUS,
-        model: model_name,
-        cache: state_lock.cache_path.clone(),
-        specialMode: state_lock.special_mode.clone(),
+        model: &model_name,
+        cache: &state_lock.cache_path,
+        specialMode: &state_lock.special_mode,
+        lineSizeThreshold: &state_lock.line_size_threshold
     }) {
         Ok(status) => http_response(200, HTTP_OK_STATUS, &status),
         Err(e) => http_error(500, &e.to_string()),

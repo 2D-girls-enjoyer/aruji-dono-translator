@@ -5,3 +5,4 @@ pub mod model_handler;
 pub mod translate_handler;
 pub mod translation_service;
 pub mod translator_mode_handler;
+pub mod line_breaker_handler;

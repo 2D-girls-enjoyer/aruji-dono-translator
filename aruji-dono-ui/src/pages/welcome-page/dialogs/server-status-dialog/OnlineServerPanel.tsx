@@ -11,6 +11,7 @@ interface OnlineServerProps {
   onConfigBtnClick: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   onTurnOffBtnClick: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   onSetLineLength: (value: number) => void;
+  onTurnOffLineLength: () => void;
   currentCache?: string;
   currentLineBreakSize?: number
 }
@@ -39,6 +40,7 @@ const OnlineServerPanel: Component<OnlineServerProps> = (props) => {
         <LineLengthSetter
           lineSizeThreshold={props.currentLineBreakSize}
           onSet={props.onSetLineLength}
+          onTurnOff={props.onTurnOffLineLength}
         />
         <div class="flex flex-row gap-2 justify-center mt-9">
           <div class="w-[8rem] h-[2rem]">

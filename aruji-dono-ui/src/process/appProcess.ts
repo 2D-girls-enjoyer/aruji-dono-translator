@@ -364,6 +364,7 @@ class AppProcess {
 
     try {
       await serverDriver.setLineBreaker(threshold);
+      setServerStore(produce((store) =>{  store.lineSizeThreshold = threshold}))
       closeModal();
     } catch (e) {
       showErrorModal(toErrorMessage(e), "Failed to set limit for line breaker");
@@ -443,8 +444,9 @@ class AppProcess {
     const cacheChanged = serverStore.cache !== newCache;
     const speciaModeChanged = serverStore.specialMode !== newSpecialMode;
     const lineSizeThresholdChanged = serverStore.lineSizeThreshold !== lineSizeThreshold;
-    
-    if (modelChanged || cacheChanged || speciaModeChanged || lineSizeThreshold) {
+    console.log(lineSizeThresholdChanged);
+    console.log(lineSizeThreshold);
+    if (modelChanged || cacheChanged || speciaModeChanged || lineSizeThresholdChanged) {
       setServerStore(
         produce((store) => {
           if (modelChanged) store.model = newModel;

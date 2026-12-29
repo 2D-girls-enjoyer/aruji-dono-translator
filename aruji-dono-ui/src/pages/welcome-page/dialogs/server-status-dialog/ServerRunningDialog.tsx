@@ -11,6 +11,7 @@ interface ServerRunninDialogProps {
   onConfigBtnClick: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   onTurnOffBtnClick: JSX.EventHandler<HTMLButtonElement, MouseEvent>;
   onSetLineLength: (value: number) => void;
+  onTurnOffLineLength: () => void;
   currentLineBreakSize?: number
   currentCache?: string;
 }
@@ -55,6 +56,7 @@ const ServerRunninDialog: Component<ServerRunninDialogProps> = (props) =>{
           onTurnOffBtnClick={props.onTurnOffBtnClick}
           currentLineBreakSize={props.currentLineBreakSize}
           onSetLineLength={props.onSetLineLength}
+          onTurnOffLineLength = {props.onTurnOffLineLength}
         />
       </Show>
     </Dialog>

@@ -7,6 +7,7 @@ import InputBar from "../../../../components/inputs/InputBar";
 interface LineLengthSetterProps {
   lineSizeThreshold?: number;
   onSet: (value: number) => void;
+  onTurnOff: () => void;
 }
 
 const LineLengthSetter: Component<LineLengthSetterProps> = (props) => {
@@ -55,6 +56,20 @@ const LineLengthSetter: Component<LineLengthSetterProps> = (props) => {
             <span class="font-yusei">Set</span>
           </SimpleButton>
         </div>
+        <Show when={(props.lineSizeThreshold ?? 0) > 0}>
+          <div class="w-[6rem] h-[2rem]">
+            <SimpleButton
+              onClick={props.onTurnOff}
+              borderColor="var(--border-red-danger)"
+              cursor="pointer"
+              color="var(--bg-red-danger)"
+              textColor="var(--text-red-danger)"
+              textSize="0.8rem"
+            >
+              <span class="font-yusei">Set off</span>
+            </SimpleButton>
+          </div>
+        </Show>
       </div>
 
       <CheckBox

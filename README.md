@@ -72,13 +72,30 @@ We recommend **Yes**. Pick an existing cache or create a new one. You can also c
 
 <img src="images/tranlator-launcher-2.png" alt="Choosing where to run the model and the cache" width="550">
 
-### 4. You're live
+### 4. Break lines (optional)
+
+Use this if translated text goes off the screen in your game.
+
+Type how many characters fit on one line (**30 to 126**). Longer text moves to the next line.
+
+**It only changes how the text is delivered, not the translation itself.** Think of resizing a window: the text moves around to fit, but the words stay the same.
+
+The line breaks are added at the last moment, just before the text is sent to your game or tool. This works for new and saved translations alike, and your cache stays as it was.
+
+- **Not the right size?** Change it anytime, even while the server is running.
+- **Don't need it?** Leave it empty or type `0`.
+
+<img src="images/tranlator-launcher-3.png" alt="Break lines setting" width="550">
+
+
+
+### 5. You're live
 
 A status screen shows that the server is **online**, with the port, cache and model in use. From there you can **change the setup** or **turn it off** anytime. 
 
 **Even if you close the app, the server will still keep running**
 
-<img src="images/tranlator-launcher-3.png" alt="Server status" width="550">
+<img src="images/tranlator-launcher-4.png" alt="Server status" width="550">
 
 ---
 

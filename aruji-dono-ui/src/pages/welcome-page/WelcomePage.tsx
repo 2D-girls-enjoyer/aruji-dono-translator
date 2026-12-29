@@ -43,6 +43,10 @@ const WelcomePage: Component = () => {
     await appProcess.setLineBreaker(value);
   }
 
+  const handTurnOffLineLenght = async () => {
+    await appProcess.setLineBreaker(0);
+  }
+
   const pickByServerModeName = (serverMode?: ServerSpecialMode) => {
     switch (serverMode) {
       case ServerSpecialMode.CACHE_ONLY_MODE:
@@ -84,6 +88,7 @@ const WelcomePage: Component = () => {
           onConfigBtnClick={handleConfigBtnClick}
           onTurnOffBtnClick={handleTurnOffServer}
           onSetLineLength={handleSetLineLength}
+          onTurnOffLineLength={handTurnOffLineLenght}
           currentLineBreakSize={serverStore.lineSizeThreshold}
         />
         <Show when={!appStateStore.isServerOnline || showLoadModelDialog()}>
